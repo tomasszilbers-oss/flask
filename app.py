@@ -94,7 +94,7 @@ def filter_data():
     cursor = connection.cursor()
     sql = ("""select * from sensor_db.sensor_data
               WHERE created_at between %s and %s""")
-    val = (sql, datums1, datums2)
+    val = (datums1, datums2)
     cursor.execute(sql, val)
     result = cursor.fetchall()
     return result
