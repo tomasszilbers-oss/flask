@@ -90,16 +90,25 @@ def get_data():
 def filter_data():
     datums1 = request.args["datums_no"]
     datums2 = request.args["datums_lidz"]
-    connection = mysql.connector.connect(**db_config)
-    cursor = connection.cursor()
-    sql = ("""select * from sensor_db.sensor_data
-              WHERE created_at between %s and %s""")
-    val = (datums1, datums2)
-    cursor.execute(sql, val)
-    result = cursor.fetchall()
-    return result
-    cursor.close()
-    connection.close()
+    connection = None
+    cursor = None
+    try:
+        connection = mysql.connector.connect(**db_config)
+        cursor = connection.cursor()
+        sql = ("""select * from sensor_db.sensor_data
+                  WHERE created_at between %s and %s""")
+        val = (datums1, datums2)
+        cursor.execute(sql, val)
+        result = cursor.fetchall()
+        return result
+    except mysql.connector.Error:
+        app.logger.exception("MySQL error")
+        return jsonify({"status": "error", "message": "Database error"}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
 
 
 if __name__ == "__main__":
