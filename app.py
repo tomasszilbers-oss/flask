@@ -1,4 +1,3 @@
-
 from flask import Flask, request, jsonify
 import mysql.connector
 
@@ -60,6 +59,7 @@ def receive_data():
 
 
 # READ SENSOR DATA
+'''
 @app.route('/sensor/data', methods=['GET'])
 def get_data():
     connection = None
@@ -85,6 +85,34 @@ def get_data():
             cursor.close()
         if connection and connection.is_connected():
             connection.close()
+'''
+@app.route('/sensor/data', methods=['GET'])
+def filter_data():
+    datums1 = request.args["datums_no"]
+    datums2 = request.args["datums_lidz"]
+    return datums1 + datums2, 200
+    try:
+        connection = mysql.connector.connect(**db_config)
+        cursor = connection.cursor()
+
+        cursor.execute("SELECT * FROM sensor_data")
+        DBData = cursor.fetchall()
+
+        print(DBData)
+
+        return jsonify(DBData), 200
+
+    except mysql.connector.Error:
+        app.logger.exception("MySQL error")
+        return jsonify({"status": "error", "message": "Database error"}), 500
+
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+
 
 
 if __name__ == "__main__":
