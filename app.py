@@ -59,7 +59,7 @@ def receive_data():
 
 
 # READ SENSOR DATA
-
+'''
 @app.route('/sensor/data', methods=['GET'])
 def get_data():
     connection = None
@@ -90,28 +90,15 @@ def get_data():
 def filter_data():
     datums1 = request.args["datums_no"]
     datums2 = request.args["datums_lidz"]
-    return datums1 + datums2, 200
-    try:
-        connection = mysql.connector.connect(**db_config)
-        cursor = connection.cursor()
+    connection = mysql.connector.connect(**db_config)
+    cursor = connection.cursor()
+    sql = ("""select * from sensor_db.sensor_data
+              WHERE created_at between %s and %s""")
+    val = (sql, datums1, datums2)
+    result = cursor.execute(sql, val)
+    cursor.close()
+    connection.close()
 
-        cursor.execute("SELECT * FROM sensor_data")
-        DBData = cursor.fetchall()
-
-        print(DBData)
-
-        return jsonify(DBData), 200
-
-    except mysql.connector.Error:
-        app.logger.exception("MySQL error")
-        return jsonify({"status": "error", "message": "Database error"}), 500
-
-    finally:
-        if cursor:
-            cursor.close()
-        if connection and connection.is_connected():
-            connection.close()
-'''
 
 
 
