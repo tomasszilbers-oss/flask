@@ -59,7 +59,7 @@ def receive_data():
 
 
 # READ SENSOR DATA
-'''
+
 @app.route('/sensor/data', methods=['GET'])
 def get_data():
     connection = None
@@ -111,7 +111,7 @@ def filter_data():
             cursor.close()
         if connection and connection.is_connected():
             connection.close()
-
+'''
 
 
 
