@@ -95,11 +95,11 @@ def filter_data():
     sql = ("""select * from sensor_db.sensor_data
               WHERE created_at between %s and %s""")
     val = (sql, datums1, datums2)
-    result = cursor.execute(sql, val)
+    cursor.execute(sql, val)
+    result = cursor.fetchall()
+    return result
     cursor.close()
     connection.close()
-
-
 
 
 if __name__ == "__main__":
