@@ -1,0 +1,37 @@
+import requests
+import json
+
+class Entry:
+    def __init__(self, time, temperature_2m, relative_humidity_2m, wind_speed_10m):
+        self.time = time
+        self.temperature_2m = temperature_2m
+        self.relative_humidity_2m = relative_humidity_2m
+        self.wind_speed_10m = wind_speed_10m
+
+
+data = requests.get("https://api.open-meteo.com/v1/forecast?latitude=56.95&longitude=24.1&current=temperature_2m,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m")
+data = data.json()
+data_string_json = json.dumps(data, indent=4)
+print(data_string_json)
+time_list = data["hourly"]["time"]
+temperature_2m_list = data["hourly"]["temperature_2m"]
+relative_humidity_2m_list = data["hourly"]["relative_humidity_2m"]
+wind_speed_10m_list = data["hourly"]["wind_speed_10m"]
+##print(data["hourly"]["temperature_2m"])
+##print(temperature_2m_list[0])
+entry_dict: dict[str, Entry] = {}
+for i in range(0, len(time_list)):
+    cur_entry = Entry(time_list[i], temperature_2m_list[i], relative_humidity_2m_list[i], wind_speed_10m_list[i])
+    entry_dict[cur_entry.time] = cur_entry
+
+for key in entry_dict:
+    print(entry_dict[key].time)
+    print(entry_dict[key].temperature_2m)
+    print(entry_dict[key].relative_humidity_2m)
+    print(entry_dict[key].wind_speed_10m)
+    print('\n')
+
+t = input("Input time: ")
+print(entry_dict[t].time)
+print(entry_dict[t].temperature_2m)
+
